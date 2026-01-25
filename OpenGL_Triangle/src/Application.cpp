@@ -119,27 +119,42 @@ int main()
     float vertices[] = {
          0.5f, -0.5f, 0.0f,  // bottom right
         -0.5f, -0.5f, 0.0f,  // bottom left
-         0.0f,  0.5f, 0.0f   // top
+         0.5f,  0.5f, 0.0f,   // top right
+        -0.5f, 0.5f, 0.0f     // top left 
     };
 
-    unsigned int vertex_buffer, vao;
+    unsigned int indices[] = {
+           0, 1, 3, // triangle 1
+           0, 2, 3  // triangle 2
+    };
+
+    // 1) Create objects (just IDs, no state yet)
+    unsigned int vertex_buffer, vao, EBO;
 
     glGenVertexArrays(1, &vao);
-
     glGenBuffers(1, &vertex_buffer);
+    glGenBuffers(1, &EBO);
 
+    // VBO = data, EBO = recipe.
+    // 
+    // select the vertex array object | Bind VAO FIRST (this is the "notebook")
     glBindVertexArray(vao);
-    glBindBuffer(GL_ARRAY_BUFFER, vertex_buffer);
 
+    // copy the vertices array in a vertex buffer | Bind & fill VBO (vertex data)
+    glBindBuffer(GL_ARRAY_BUFFER, vertex_buffer);
     glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-    
-    // layout of the data in the buffer, Describe the attribute
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 3, (void *) 0);
+
+    // copy the index buffer into the element buffer for opengl to use | 4) Bind & fill EBO (index data)
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
+
+    // layout of the data in the buffer, Describe the attribute | 5) Describe vertex layout (goes INTO VAO)
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 3, (void*)0);
     // turns that attribute ON (above)
     glEnableVertexAttribArray(0);
 
 
-    // VAOs requires a call to glBindVertexArray anyways so we generally don't unbind VAOs (nor VBOs) when it's not directly necessary.
+    // Unbind VAO | VAOs requires a call to glBindVertexArray anyways so we generally don't unbind VAOs (nor VBOs) when it's not directly necessary.
     glBindVertexArray(0);
 
     // render loop
@@ -154,10 +169,12 @@ int main()
         // ------
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
-        // draw triangle
+        // draw rectangle
         glUseProgram(shaderProgram);
         glBindVertexArray(vao);
-        glDrawArrays(GL_TRIANGLES, 0, 3);
+       // glDrawArrays(GL_TRIANGLES, 0, 3);
+        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+        glBindVertexArray(0);
 
         // glfw: swap buffers and poll IO events (keys pressed/released, mouse moved etc.)
         // -------------------------------------------------------------------------------
