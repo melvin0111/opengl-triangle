@@ -120,18 +120,17 @@ int main()
         // first triangle (left side)
         -0.6f, 0.8f, 0.0f, // top l
         -1.0f, -0.2f, 0.0f,
-        -0.2f, -0.2f, 0.0f
-    };
-    
-    float vertices2[] = {
+        -0.2f, -0.2f, 0.0f,
+
         // second triangle (right side)
         0.6f, 0.8f, 0.0f, // top r 
         1.0f, -0.2f, 0.0f,
         0.2f, -0.2f, 0.0f
     };
 
+
     // 1) Create objects (just IDs, no state yet)
-    unsigned int vertex_buffer, vao, vao2, vbo2;
+    unsigned int vertex_buffer, vao, vbo2;
 
     glGenVertexArrays(1, &vao);
     glGenBuffers(1, &vertex_buffer);
@@ -152,18 +151,6 @@ int main()
     // turns that attribute ON (above)
     glEnableVertexAttribArray(0);
 
-    glBindVertexArray(0);
-
-    glGenVertexArrays(1, &vao2);
-    glBindVertexArray(vao2);
-
-    glBindBuffer(GL_ARRAY_BUFFER, vbo2);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices2), vertices2, GL_STATIC_DRAW);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 3, (void*)0);
-    // turns that attribute ON (above)
-    glEnableVertexAttribArray(0);
-
-
     // Unbind VAO | VAOs requires a call to glBindVertexArray anyways so we generally don't unbind VAOs (nor VBOs) when it's not directly necessary.
     glBindVertexArray(0);
 
@@ -183,11 +170,7 @@ int main()
         glUseProgram(shaderProgram);
         glBindVertexArray(vao);
        // glDrawArrays(GL_TRIANGLES, 0, 3);
-        glDrawArrays(GL_TRIANGLES, 0, 3);
-        glBindVertexArray(0);
-
-        glBindVertexArray(vao2);
-        glDrawArrays(GL_TRIANGLES, 0, 3);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
         glBindVertexArray(0);
 
         // glfw: swap buffers and poll IO events (keys pressed/released, mouse moved etc.)
