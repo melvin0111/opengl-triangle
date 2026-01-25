@@ -116,24 +116,27 @@ int main()
 
 
 
-    float vertices[] = {
-         0.5f, -0.5f, 0.0f,  // bottom right
-        -0.5f, -0.5f, 0.0f,  // bottom left
-         0.5f,  0.5f, 0.0f,   // top right
-        -0.5f, 0.5f, 0.0f     // top left 
+    float vertices1[] = {
+        // first triangle (left side)
+        -0.6f, 0.8f, 0.0f, // top l
+        -1.0f, -0.2f, 0.0f,
+        -0.2f, -0.2f, 0.0f
     };
-
-    unsigned int indices[] = {
-           0, 1, 3, // triangle 1
-           0, 2, 3  // triangle 2
+    
+    float vertices2[] = {
+        // second triangle (right side)
+        0.6f, 0.8f, 0.0f, // top r 
+        1.0f, -0.2f, 0.0f,
+        0.2f, -0.2f, 0.0f
     };
 
     // 1) Create objects (just IDs, no state yet)
-    unsigned int vertex_buffer, vao, EBO;
+    unsigned int vertex_buffer, vao, vao2, vbo2;
 
     glGenVertexArrays(1, &vao);
     glGenBuffers(1, &vertex_buffer);
-    glGenBuffers(1, &EBO);
+    glGenBuffers(1, &vbo2);
+
 
     // VBO = data, EBO = recipe.
     // 
@@ -142,13 +145,20 @@ int main()
 
     // copy the vertices array in a vertex buffer | Bind & fill VBO (vertex data)
     glBindBuffer(GL_ARRAY_BUFFER, vertex_buffer);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-
-    // copy the index buffer into the element buffer for opengl to use | 4) Bind & fill EBO (index data)
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices1), vertices1, GL_STATIC_DRAW);
 
     // layout of the data in the buffer, Describe the attribute | 5) Describe vertex layout (goes INTO VAO)
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 3, (void*)0);
+    // turns that attribute ON (above)
+    glEnableVertexAttribArray(0);
+
+    glBindVertexArray(0);
+
+    glGenVertexArrays(1, &vao2);
+    glBindVertexArray(vao2);
+
+    glBindBuffer(GL_ARRAY_BUFFER, vbo2);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices2), vertices2, GL_STATIC_DRAW);
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(float) * 3, (void*)0);
     // turns that attribute ON (above)
     glEnableVertexAttribArray(0);
@@ -173,7 +183,11 @@ int main()
         glUseProgram(shaderProgram);
         glBindVertexArray(vao);
        // glDrawArrays(GL_TRIANGLES, 0, 3);
-        glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
+        glBindVertexArray(0);
+
+        glBindVertexArray(vao2);
+        glDrawArrays(GL_TRIANGLES, 0, 3);
         glBindVertexArray(0);
 
         // glfw: swap buffers and poll IO events (keys pressed/released, mouse moved etc.)
